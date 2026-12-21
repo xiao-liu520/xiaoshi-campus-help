@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "check:sdk": "node scripts/check-sdk.js",
+    "check:runtime": "node scripts/check-runtime.js",
     "test": "node --test tests/*.test.js",
     "check": "node scripts/check-mini.js",
     "release": "node scripts/check-mini.js --release",

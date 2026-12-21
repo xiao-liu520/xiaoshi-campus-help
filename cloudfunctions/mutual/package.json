@@ -6,19 +6,21 @@
   "dependencies": {
     "@alicloud/dypnsapi20170525": "3.0.0",
     "@cloudbase/node-sdk": "3.19.1",
-    "nodemailer": "10.6.10",
     "wx-server-sdk": "4.0.3",
     "lodash": "4.18.1",
     "lodash.set": "file:compat/set",
     "lodash.unset": "file:compat/unset"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=16.13"
   },
   "overrides": {
     "axios": "0.35.0",
     "fast-xml-parser": "^5.12.1",
     "lodash.set": "$lodash.set",
     "lodash.unset": "$lodash.unset"
+  },
+  "optionalDependencies": {
+    "nodemailer": "10.6.10"
   }
 }

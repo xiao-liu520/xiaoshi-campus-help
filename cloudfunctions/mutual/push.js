@@ -5,7 +5,12 @@ const { randomBytes } = require('node:crypto')
 const names = {approved:'审核通过',rejected:'审核退回',apply:'有人报名',selected:'报名入选',progress:'互助进度',chat:'私聊留言',admin:'管理待办'}
 const clock = n=>new Date(n+28800000).toISOString().slice(0,16).replace('T',' ')
 function notifications({db, cloud, env, openid, admins, now=Date.now, templates=require('./templates.json'), mailer}) {
-  const mailReady=!!(env.MAIL_USER && env.MAIL_AUTH && env.ADMIN_MAIL)
+  const mailConfigured = Boolean(env.MAIL_USER && env.MAIL_AUTH && env.ADMIN_MAIL)
+  if (mailConfigured && !mailer && Number(process.versions.node.split('.')[0]) >= 20) {
+    try { mailer = require('nodemailer') }
+    catch { console.warn('mutual: optional mail transport unavailable') }
+  }
+  const mailReady = mailConfigured && Boolean(mailer)
   const allowed=(kind,admin)=>Object.hasOwn(names,kind) && (kind!=='admin'||admin)
   async function settings(uid,admin,action,p) {
     const key='pref-'+uid
@@ -39,7 +44,7 @@ function notifications({db, cloud, env, openid, admins, now=Date.now, templates=
     }))}
   }
   async function email() {
-    const transport=(mailer||require('nodemailer')).createTransport({
+    const transport=mailer.createTransport({
       host:env.MAIL_HOST||'smtp.qq.com',port:465,secure:true,connectionTimeout:900,greetingTimeout:900,socketTimeout:1500,
       auth:{user:env.MAIL_USER,pass:env.MAIL_AUTH}
     })
