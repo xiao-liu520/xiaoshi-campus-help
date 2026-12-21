@@ -1,0 +1,36 @@
+<view class="page stack">
+  <view class="hero"><view class="kicker">消息中心</view><view class="display">通知与隐私</view>
+    <view class="body muted">站内通知自动保留。微信一次性订阅每次可接收一条对应提醒，未订阅也能正常使用。</view>
+  </view>
+  <view class="card"><view class="section-heading">微信服务通知</view>
+    <view class="line row spread" wx:for="{{items}}" wx:key="kind">
+      <view class="grow">{{item.name}}<view wx:if="{{item.left}}" class="muted">已申请 {{item.left}} 次</view></view>
+      <text wx:if="{{!item.id}}" class="muted">仅站内</text>
+      <block wx:else><button wx:if="{{item.left}}" class="compact link" data-index="{{index}}" data-off="{{true}}" bindtap="toggle" disabled="{{busy}}">停止</button>
+      <button class="btn" data-index="{{index}}" bindtap="toggle" disabled="{{busy}}">{{item.left?'再订一次':'订阅一次'}}</button></block>
+    </view>
+    <button class="compact link line" bindtap="openSettings">微信订阅权限 ›</button>
+  </view>
+  <view class="card" wx:if="{{admin}}"><view class="section-heading">管理员邮箱</view>
+    <view class="muted body">待审、举报、反馈、申诉、注销和超时提醒只发送待办提示。</view>
+    <button wx:if="{{mailReady}}" class="btn line" bindtap="mailChange" disabled="{{busy}}">{{mail?'关闭邮件提醒':'开启邮件提醒'}}</button>
+    <view wx:else class="muted line">尚未配置运营邮箱发信服务</view>
+  </view>
+  <view class="card">
+    <button class="row spread" bindtap="toggleBlocks" disabled="{{busy}}"><text>已拉黑的人</text><text class="muted">{{expanded?'收起':'查看 ›'}}</text></button>
+    <block wx:if="{{expanded}}">
+      <view class="muted body">仅自己可见。解除后，若双方都允许联系，进行中的互助可继续私聊。</view>
+      <view class="line row" wx:for="{{blocks}}" wx:key="key">
+        <image wx:if="{{item.face}}" class="seal" src="/faces/{{item.face}}.jpg"/><text wx:else class="seal">{{item.initial}}</text>
+        <view class="grow"><view class="strong">{{item.name}}</view>
+          <button class="compact link context" wx:if="{{item.room}}" data-key="{{item.key}}" bindtap="showRoom">{{item.title}} ›</button>
+          <text class="muted" wx:else>{{item.label}}</text>
+        </view>
+        <button class="btn" bindtap="unblock" data-key="{{item.key}}" disabled="{{busy}}">解除拉黑</button>
+      </view>
+      <view wx:if="{{!blocks.length && !busy && !error}}" class="muted empty">还没有拉黑任何人</view>
+      <button wx:if="{{moreBlocks || error}}" class="link compact line" bindtap="loadBlocks" disabled="{{busy}}">{{error?'刷新名单':'查看更多'}}</button>
+    </block>
+  </view>
+  <view wx:if="{{error}}" class="notice">{{error}}</view>
+</view>

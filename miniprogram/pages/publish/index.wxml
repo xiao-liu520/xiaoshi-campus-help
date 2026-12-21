@@ -1,0 +1,79 @@
+<brand-bar id="brand"/>
+<form bindsubmit="submit">
+<view class="page tab-page stack">
+  <view wx:if="{{!composing}}" class="card type-paper">
+    <view class="row spread"><view class="page-title">贴一张求助</view><button class="btn" bindtap="back">返回</button></view>
+    <view class="muted body">首次发布需验证手机号，号码不会公开。</view>
+    <view wx:if="{{started}}" class="row spread line"><text class="muted">已保留文字草稿 · {{title}}</text><button class="compact link" bindtap="discard">丢弃草稿</button></view>
+    <button class="quick" data-index="{{started?category:categories.length-1}}" bindtap="chooseType" hover-class="pushed">
+      <view class="tile"><view class="ico ic-pencil"/></view>
+      <view class="grow"><view class="strong">{{started?'继续填写':'直接填写需求'}}</view>
+        <view class="tip">{{started?categories[category]+' · '+capacity+' 人':'先写需要的帮助，稍后可更换类型'}}</view></view>
+      <view class="ico ic-next"/>
+    </button>
+    <view class="type-grid">
+      <button class="choice t-{{tones[index]}}" data-index="{{index}}" wx:for="{{categories}}" wx:key="*this" bindtap="chooseType" hover-class="pushed" hover-stay-time="120">
+        <view class="tile"><view class="ico ic-{{tones[index]}}"/></view>
+        <text class="strong">{{item}}</text><text class="arrow">↗</text>
+        <view class="tip">{{tips[index]}}</view>
+      </button>
+    </view>
+  </view>
+  <block wx:else>
+  <view class="card writing">
+    <view class="row spread"><view class="page-title">填写需求</view><button class="btn" disabled="{{busy}}" bindtap="changeType">更换类型</button></view>
+    <view class="muted body field">仅限无偿互助，审核通过后公开。</view>
+    <view class="field" id="field-title">
+      <view class="row spread"><text class="label">求助标题</text><text class="muted">3–36 字</text></view>
+      <input class="field-value {{issues.title?'invalid':''}}" name="title" placeholder="例如，{{examples[category]}}" value="{{title}}" data-key="title" maxlength="36" bindinput="field"/>
+      <view wx:if="{{issues.title}}" class="field-error">{{issues.title}}</view>
+    </view>
+    <view class="row field"><view class="grow"><text class="label">分类</text><picker range="{{categories}}" value="{{category}}" data-key="category" bindchange="pick"><view class="picker">{{categories[category]}} ▾</view></picker></view>
+    <view class="grow"><text class="label">需要几位帮手</text><picker range="{{counts}}" value="{{capacity-1}}" data-key="capacity" bindchange="pick"><view class="picker">{{capacity}} 人 ▾</view></picker></view></view>
+    <view wx:if="{{capacity>1}}" class="muted field">可一次勾选多人，也可分批选择。每选中一人就能单独私聊。</view>
+    <view class="field" id="field-body">
+      <view class="row spread"><text class="label">详细说明</text><text class="muted">至少 5 字 · {{body.length}} / 600</text></view>
+      <textarea class="field-value {{issues.body?'invalid':''}}" name="body" maxlength="600" value="{{body}}" placeholder="写清时间、需要帮忙的事和注意事项。不要填写电话、取件码或宿舍号。" bindinput="field" data-key="body"/>
+      <view wx:if="{{issues.body}}" class="field-error">{{issues.body}}</view>
+    </view>
+    <view class="gallery"><view wx:for="{{photos}}" wx:key="*this" class="tile">
+      <image mode="aspectFill" src="{{item}}" data-index="{{index}}" bindtap="preview"/>
+      <view class="row spread"><button class="link compact" disabled="{{busy}}" data-index="{{index}}" bindtap="choose">替换</button><button class="link compact" disabled="{{busy}}" data-index="{{index}}" bindtap="remove">删除</button></view>
+    </view></view>
+    <button wx:if="{{photos.length<6}}" class="btn" bindtap="choose" disabled="{{busy}}">＋ 添加照片　{{photos.length}} / 6</button>
+    <view wx:if="{{photoHint}}" class="notice body">{{photoHint}}</view>
+    <view class="muted body">每张原图限 5 MB、3200 万像素以内，自动压缩至 240 KB 以内。请遮挡私人信息。</view>
+    <view class="row spread line">匿名发布<switch checked="{{anonymous}}" color="#42694b" bindchange="anonymous"/></view>
+    <view class="muted" wx:if="{{anonymous}}">大厅不显示昵称和头像。管理员和入选后与你私聊的同学可查看资料。</view>
+  </view>
+  <view class="card">
+    <view class="field">
+      <view class="row spread"><text class="label">发布范围</text><text class="muted" wx:if="{{campuses[campus] !== anyCampus}}">可选「不限校区」</text></view>
+      <picker range="{{campuses}}" value="{{campus}}" data-key="campus" bindchange="pick"><view class="picker">{{campuses[campus]}} ▾</view></picker>
+      <view class="muted" wx:if="{{campuses[campus] === anyCampus}}">审核通过后，在大厅筛选任一校区都能看到。</view>
+    </view>
+    <view class="field" id="field-place">
+      <view class="row spread"><text class="label">大致地点</text><text class="muted">必填 · 最多 36 字</text></view>
+      <input class="field-value {{issues.place?'invalid':''}}" name="place" value="{{place}}" data-key="place" bindinput="field" maxlength="36" placeholder="{{campuses[campus] === anyCampus ? '例如，线上交流或地点另约' : '例如，图书馆门口'}}"/>
+      <view wx:if="{{issues.place}}" class="field-error">{{issues.place}}</view>
+    </view>
+    <view class="label">报名截止（北京时间）</view>
+    <view class="row"><picker class="grow" mode="date" start="{{today}}" end="{{maxDay}}" value="{{day}}" data-key="day" bindchange="field"><view class="picker">{{day}} ▾</view></picker><picker mode="time" value="{{hour}}" data-key="hour" bindchange="field"><view class="picker">{{hour}} ▾</view></picker></view>
+  </view>
+  <view class="section-heading preview-label">便签预览</view>
+  <view class="posting t-{{tones[category]}}" style="--tilt:-.35deg" hover-class="pressed">
+    <view class="tape"/>
+    <view class="row spread"><view class="tag"><view class="ico ic-{{tones[category]}}"/>{{categories[category]}}</view><text class="highlight">需要 {{capacity}} 人</text></view>
+    <view class="title">{{title || '需求标题预览'}}</view>
+    <view class="body">{{body || '这里会显示求助说明和注意事项。'}}</view>
+    <image wx:for="{{photos}}" wx:key="*this" class="thumb" mode="aspectFill" src="{{item}}" data-index="{{index}}" bindtap="preview"/>
+    <view class="note-foot muted"><view class="row"><view class="ico ic-map"/>{{campuses[campus]}} · {{place || '未填写地点'}}</view>
+      <view class="row"><view class="ico ic-time"/>{{day}} {{hour}} 报名截止</view></view>
+  </view>
+  <view wx:if="{{error}}" class="notice">{{error}}</view>
+  <button class="stamp-btn full big" loading="{{busy}}" disabled="{{busy}}" form-type="submit">确认公开范围并提交</button>
+  </block>
+</view>
+
+</form>
+<canvas type="2d" id="photoCanvas" style="position:fixed;left:-2000px;top:0;width:2px;height:2px;pointer-events:none"/>

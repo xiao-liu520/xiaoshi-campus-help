@@ -1,0 +1,65 @@
+<brand-bar id="brand"/>
+<view class="board tab-page">
+  <view class="intro">
+    <view class="campus-sticker"><view class="spot"/>佛山大学 · 校园互助</view>
+    <view class="headline">任务<view class="marked">大厅<view class="swipe"><view class="brush"/></view></view></view>
+    <view class="today">{{date}}</view>
+    <view class="ticket"><view class="stat" wx:for="{{labels}}" wx:key="*this">{{item}}<text class="count">{{error && !items.length?'—':numbers[index]}}</text></view></view>
+  </view>
+  <view wx:for="{{bulletins}}" wx:key="id" class="card bulletin"><view class="row"><text class="pill">{{item.pin?'置顶':'公告'}}</text><text class="strong grow">{{item.title}}</text></view><view class="body">{{item.body}}</view></view>
+  <view class="filters" style="top:{{barHeight}}px">
+    <view class="search-box"><view class="ico ic-search"/><input class="grow" value="{{query}}" bindinput="input" bindconfirm="search" maxlength="32" confirm-type="search" placeholder="搜索需求、物品或地点"/><button wx:if="{{query}}" bindtap="reset" aria-label="重置搜索"><view class="ico ic-cross"/></button></view>
+    <view class="selects">
+      <picker class="grow" range="{{campusLabels}}" value="{{campus}}" data-key="campus" bindchange="pick">
+        <view class="select"><view class="ico ic-map"/><text class="grow">{{campuses[campus]}}</text><view class="ico ic-chevron"/></view>
+      </picker>
+      <button class="select trigger {{expanded?'opened':''}}" bindtap="toggle"><view class="ico ic-tune"/>{{expanded?'收起筛选':groups[group]+' · '+orders[order]}}</button>
+      <button wx:if="{{!expanded}}" class="select refresh" aria-label="刷新" bindtap="refresh"><view class="ico ic-refresh {{loading?'spin':''}}"/></button>
+    </view>
+    <view class="selects extra" wx:if="{{expanded}}">
+      <picker class="grow" range="{{groups}}" value="{{group}}" data-key="group" bindchange="pick"><view class="select">{{groups[group]}}<view class="ico ic-chevron"/></view></picker>
+      <picker class="grow" range="{{orders}}" value="{{order}}" data-key="order" bindchange="pick"><view class="select">{{orders[order]}}<view class="ico ic-chevron"/></view></picker>
+      <button class="select refresh" aria-label="刷新" bindtap="refresh"><view class="ico ic-refresh {{loading?'spin':''}}"/></button>
+    </view>
+  </view>
+  <scroll-view scroll-x enhanced enable-flex show-scrollbar="{{false}}" class="ribbon">
+    <view class="ribbon-track">
+      <view wx:for="{{categories}}" wx:key="*this" class="chip t-{{index?tones[index]:'all'}} {{index===category?'chosen':''}}" data-index="{{index}}" bindtap="category"><view class="ico ic-{{tones[index]}}"/>{{item}}<text class="chip-count">{{counts.length && (!error || items.length)?counts[index]:'—'}}</text></view>
+    </view>
+  </scroll-view>
+  <view class="feed-heading row spread">
+    <view class="row"><view class="pin"/>{{category?categories[category]:'公告栏'}}<text class="muted">· {{groups[group]}}</text></view>
+    <text wx:if="{{counts.length && !loading && !error}}" class="total">共 {{counts[category]}} 张便签</text>
+  </view>
+  <block wx:if="{{loading && !items.length}}">
+    <view class="skeleton" wx:for="{{[1,2]}}" wx:key="*this"><view class="skeleton-line"/><view class="skeleton-line"/><view class="skeleton-line"/></view>
+  </block>
+  <view wx:elif="{{!items.length}}" class="blank">
+    <view class="pinned"><view class="pin"/><view class="blank-paper"><view class="paper-line"/><view class="paper-line"/><view class="paper-line"/></view></view>
+    <block wx:if="{{error}}">
+      <view class="section-heading">暂时无法加载公告栏</view><view class="muted">{{error}}</view>
+      <button class="btn inline" bindtap="refresh">重新加载</button>
+    </block>
+    <block wx:elif="{{campus || category || term || group}}">
+      <view class="section-heading">没有找到匹配的便签</view><view class="muted">换个关键词，或者放宽筛选条件试试。</view>
+      <button class="btn inline" bindtap="reset">清空筛选</button>
+    </block>
+    <block wx:else>
+      <view class="section-heading">公告栏还空着</view><view class="muted">发布一条求助，让校园里的互助开始发生。</view>
+      <button class="stamp-btn inline" bindtap="publish"><view class="ico ic-post"/>贴出第一张</button>
+    </block>
+  </view>
+  <view class="posting {{item.color}}" style="--tilt:{{item.tilt}}deg" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="open" hover-class="pressed" hover-stay-time="180">
+    <view class="{{item.pin?'pin':'tape'}}"/>
+    <view class="row"><view class="tag"><view class="ico ic-{{item.tone}}"/>{{item.category}}</view><text class="open">开放中</text><text class="muted" wx:if="{{item.own}}">我发布</text><view class="grow"/><view class="ico ic-arrow"/></view>
+    <view class="title">{{item.title}}</view>
+    <view class="note-description">{{item.excerpt}}</view>
+    <view class="row spread progress"><text class="highlight">还需 {{item.left}} 人</text><text class="muted">已选 {{item.filled}} / {{item.capacity}} 人 · {{item.count}} 人报名</text></view>
+    <view class="row muted"><view class="ico ic-map"/>{{item.place}}<view class="ico ic-time"/>{{item.deadline}} 截止<view class="ico ic-camera" wx:if="{{item.photo}}"/></view>
+    <view class="row spread note-foot"><view class="row"><image wx:if="{{item.face}}" class="seal" lazy-load="{{true}}" src="/faces/{{item.face}}.jpg"/><text wx:else class="seal">{{item.initial}}</text><text class="small-name">{{item.ownerName}}</text></view><text class="muted">{{item.campus}} · {{item.time}}</text></view>
+  </view>
+  <view wx:if="{{error && items.length}}" class="notice" bindtap="refresh">{{error}} 轻触重试</view>
+  <button wx:if="{{more && !loading && !error}}" class="btn inline" bindtap="onReachBottom">翻开更多便签</button>
+  <view wx:if="{{filingNumber}}" class="empty muted">{{filingNumber}}<view><text user-select>https://beian.miit.gov.cn/</text></view></view>
+</view>
+<button class="top" wx:if="{{showTop}}" bindtap="toTop" aria-label="回到顶部"><view class="ico ic-up"/></button>

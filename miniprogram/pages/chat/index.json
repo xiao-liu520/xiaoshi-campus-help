@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "互助私聊",
+  "usingComponents": {
+    "action-sheet": "/components/action-sheet/index"
+  },
+  "disableScroll": true
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "求助详情",
+  "usingComponents": {
+    "action-sheet": "/components/action-sheet/index"
+  }
+}

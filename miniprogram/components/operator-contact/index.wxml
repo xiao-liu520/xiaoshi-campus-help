@@ -1,0 +1,9 @@
+<view wx:if="{{wechat}}" class="row line spread">
+  <view class="grow">
+    <view class="muted">运营微信号</view>
+    <text class="strong" style="word-break:break-all" user-select>{{wechat}}</text>
+  </view>
+  <button class="btn" bindtap="copyWechat">复制微信号</button>
+</view>
+<button wx:elif="{{failed}}" class="link compact" bindtap="refresh">联系方式加载失败，点此重试</button>
+<view wx:elif="{{revision >= 0}}" class="muted line">可通过「我的 → 意见反馈」留言。</view>

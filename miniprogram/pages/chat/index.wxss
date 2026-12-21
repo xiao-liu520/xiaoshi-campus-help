@@ -1,0 +1,11 @@
+.room { position: fixed; inset: 0; display: flex; flex-direction: column; }
+.head { padding: 20rpx 24rpx; border-bottom: 1rpx solid var(--line); background: var(--card); }
+.messages { flex: 1; height: 0; padding: 18rpx 22rpx; }
+.message { margin: 0 auto 18rpx 0; width: fit-content; max-width: 86%; }
+.message.mine { margin: 0 0 18rpx auto; }
+.mine .muted { text-align: right; }
+.bubble { margin-top: 6rpx; padding: 14rpx 19rpx; background: var(--card); border: 1rpx solid var(--line); border-radius: 14rpx; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mine .bubble { background: #f7dfce; }
+.composer { display: flex; align-items: flex-end; gap: 12rpx; padding: 16rpx 24rpx max(16rpx, env(safe-area-inset-bottom)); background: var(--card); border-top: 1rpx solid var(--line); }
+.composer textarea { min-height: 78rpx; height: 92rpx; }
+.closed { text-align: center; padding: 20rpx; }

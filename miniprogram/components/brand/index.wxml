@@ -1,0 +1,11 @@
+<view style="height:{{top+height}}px">
+  <view class="topbar" style="padding-top:{{top}}px;padding-right:{{right}}px;">
+    <view class="top-inner" style="height:{{height}}px">
+      <view class="wordmark" bindtap="home" hover-class="turn" hover-stay-time="280">
+        <view class="brand-seal">助</view>
+        <view><view class="brand-title">小狮搭把手</view><view class="brand-small">佛山 · 校园互助公告栏</view></view>
+      </view>
+      <button class="access {{initial?'signed':''}}" hover-class="pushed" bindtap="account"><image wx:if="{{initial && face}}" class="brand-face" src="/faces/{{face}}.jpg"/><text wx:else>{{initial || '登录 / 注册'}}</text></button>
+    </view>
+  </view>
+</view>

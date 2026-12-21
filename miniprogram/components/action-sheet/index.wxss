@@ -1,0 +1,3 @@
+.overlay, .shade { position: fixed; inset: 0; z-index: 102; }
+.shade { background: rgba(37, 26, 18, .45); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 103; background: var(--card); border-radius: 24rpx 24rpx 0 0; padding: 28rpx 26rpx max(28rpx, env(safe-area-inset-bottom)); max-height: 65vh; }

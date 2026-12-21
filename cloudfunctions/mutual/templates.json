@@ -1,0 +1,19 @@
+{
+  "approved": {
+    "id": "",
+    "fields": {
+      "thing4": "title",
+      "phrase1": "status",
+      "time7": "time",
+      "thing3": "tip"
+    }
+  },
+  "rejected": {
+    "id": "",
+    "fields": {
+      "thing1": "title",
+      "time3": "time",
+      "thing4": "reason"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的互助",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "brand-bar": "/components/brand/index"
+  }
+}

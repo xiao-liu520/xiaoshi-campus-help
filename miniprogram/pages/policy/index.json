@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "用户协议与隐私指引",
+  "usingComponents": {
+    "operator-contact": "/components/operator-contact/index"
+  }
+}

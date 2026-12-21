@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我的",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "action-sheet": "/components/action-sheet/index",
+    "brand-bar": "/components/brand/index",
+    "operator-contact": "/components/operator-contact/index"
+  }
+}

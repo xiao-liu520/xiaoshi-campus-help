@@ -1,0 +1,152 @@
+<view class="page stack">
+  <view class="row spread"><view class="page-title">管理中心</view><button class="compact link" bindtap="settings">通知与隐私</button><button class="compact link" bindtap="refresh">刷新</button></view>
+  <view class="tabs management">
+    <button wx:for="{{sections}}" wx:key="key" class="tab {{tab===item.key?'active':''}}" data-tab="{{item.key}}" bindtap="tab">{{item.name}}</button>
+  </view>
+  <view wx:if="{{error}}" class="notice" bindtap="refresh">{{error}} · 轻触重试</view>
+  <view wx:if="{{tab==='contact' && contact}}" class="card">
+    <view class="row spread">
+      <view class="section-heading">运营微信号</view>
+      <text class="muted">{{contact.wechat?'公开展示中':'尚未设置'}}</text>
+    </view>
+    <view wx:if="{{contact.wechat}}" class="row spread line">
+      <text class="strong grow" style="word-break:break-all" user-select>{{contact.wechat}}</text>
+      <button class="link compact" bindtap="copyContact">复制微信号</button>
+    </view>
+    <view class="body">所有访客都能在「我的」和「用户协议与隐私指引」中查看并复制。未设置时仅显示反馈入口。</view>
+    <view class="actions">
+      <button class="btn primary grow" disabled="{{busy || loading}}" bindtap="editContact">{{contact.wechat?'修改微信号':'设置微信号'}}</button>
+      <button wx:if="{{contact.wechat}}" class="btn" disabled="{{busy || loading}}" bindtap="clearContact">清空</button>
+    </view>
+    <view class="muted line">微信公众平台的隐私指引需另行核对。更换或清空后，请检查后台是否仍填写了旧联系方式。</view>
+    <button wx:if="{{contact.wechat}}" class="link compact line" data-type="note" bindtap="copyContact">复制后台联系说明</button>
+  </view>
+  <button wx:if="{{focus}}" class="btn" data-tab="{{tab}}" bindtap="tab">正在查看通知对应的待办 · 查看全部</button>
+  <view wx:if="{{tab==='tickets' && !focus}}" class="row spread">
+    <text class="strong">{{closures?'注销申请':'全部待处理'}}</text>
+    <button class="compact link" bindtap="toggleClosures" disabled="{{busy}}">{{closures?'查看全部':'只看注销申请'}} ›</button>
+  </view>
+  <block wx:if="{{tab==='dashboard' && chart}}">
+    <view class="metrics">
+      <view wx:for="{{metrics}}" wx:key="key" class="metric {{index<4?'first':''}}" data-tab="{{item.to}}" data-key="{{item.key}}" bindtap="tab">
+        <view class="muted">{{item.name}}{{item.to?' ›':''}}</view><view class="figure">{{item.n}}</view>
+      </view>
+    </view>
+    <view class="muted">解决率按通过审核且未下架的求助计算。短信已用 {{used}} 次。</view>
+    <view class="card">
+      <view class="row spread"><view class="section-heading grow">近期趋势</view>
+        <button wx:for="{{[7,30]}}" wx:key="*this" class="tab {{days===item?'active':''}}" data-days="{{item}}" bindtap="period">{{item}}天</button>
+      </view>
+      <view class="row line"><button class="link compact {{series==='active'?'strong':'muted'}}" data-series="active" bindtap="series">活跃人数</button><button class="link compact {{series==='fresh'?'strong':'muted'}}" data-series="fresh" bindtap="series">新增用户</button><button class="link compact {{series==='posts'?'strong':'muted'}}" data-series="posts" bindtap="series">发布求助</button></view>
+      <view class="lineplot">
+        <block wx:for="{{chart.points}}" wx:key="date">
+          <view wx:if="{{item.width}}" class="segment" style="left:{{item.x}}%;top:{{item.y}}%;width:{{item.width}}%;transform:rotate({{item.angle}}deg)"></view>
+          <view class="point" style="left:{{item.x}}%;top:{{item.y}}%"><text wx:if="{{days===7||index%7===0}}">{{item.n}}</text></view>
+        </block>
+      </view>
+      <view class="row spread muted"><text>{{chart.points[0].date}}</text><text>今日 · {{chart.points[days-1].n}}</text></view>
+      <view class="muted line">活跃人数自本版启用起记录，按北京时间去重。</view>
+    </view>
+    <view class="card"><view class="section-heading">按发布范围统计</view>
+      <view wx:for="{{campuses}}" wx:key="name" class="distribution"><text>{{item.name}}</text><view class="track"><view style="width:{{item.width}}%"/></view><text>{{item.n}}</text></view>
+    </view>
+    <view class="card"><view class="section-heading">求助分类</view>
+      <view wx:for="{{categories}}" wx:key="name" class="distribution"><text>{{item.name}}</text><view class="track leaf"><view style="width:{{item.width}}%"/></view><text>{{item.n}}</text></view>
+    </view>
+  </block>
+  <view wx:if="{{tab==='people'||tab==='history'}}" class="card">
+    <view class="row"><input class="field-value grow" value="{{q}}" data-key="q" bindinput="field" bindconfirm="refresh" maxlength="32" placeholder="{{tab==='people'?'昵称或互助编号':'搜索标题、地点或内容'}}"/><button class="btn primary" bindtap="refresh">查询</button></view>
+    <view class="row line">
+      <picker range="{{filters}}" value="{{filter}}" data-key="filter" bindchange="pick"><view class="tab">{{filters[filter]}} ▾</view></picker>
+      <block wx:if="{{tab==='history'}}">
+        <picker range="{{campusList}}" value="{{campus}}" data-key="campus" bindchange="pick"><view class="tab">{{campusList[campus]}} ▾</view></picker>
+        <picker range="{{categoryList}}" value="{{category}}" data-key="category" bindchange="pick"><view class="tab">{{categoryList[category]}} ▾</view></picker>
+        <picker mode="date" value="{{date}}" data-key="date" bindchange="pick"><view class="tab">{{date?date+' 起':'选择起始日期'}} ▾</view></picker>
+      </block>
+      <button class="compact link" data-tab="{{tab}}" bindtap="tab">重置</button>
+    </view>
+  </view>
+  <view class="row spread" wx:if="{{tab==='incidents'}}"><text class="section-heading">{{personName}} · 被举报记录</text><button class="compact link" data-tab="people" bindtap="tab">返回用户</button></view>
+  <button wx:if="{{tab==='boards'}}" class="btn primary" bindtap="bulletin">＋ 新建公告</button>
+  <view wx:for="{{items}}" wx:key="id" class="card">
+    <block wx:if="{{tab==='review'||tab==='history'}}">
+      <view class="muted">{{item.campus}} · {{item.category}} · {{item.ownerName}} {{item.anonymous?'（匿名）':''}}</view>
+      <view class="title body">{{item.title}}</view><view class="body">{{item.body}}</view>
+      <view class="muted line">{{item.place}} · 需要 {{item.capacity}} 人 · {{item.deadline}} 截止</view>
+      <block wx:if="{{tab==='review'}}">
+        <view class="gallery"><image wx:for="{{item.preview}}" wx:for-item="src" wx:for-index="pic" wx:key="*this" src="{{src}}" mode="aspectFill" class="tile" data-index="{{index}}" data-pic="{{pic}}" data-src="{{src}}" bindload="imageState" binderror="imageState" bindtap="preview"/></view>
+        <view class="actions">
+          <text wx:if="{{item.reading}}" class="muted">已读取 {{item.preview.length}} / {{item.photoCount}} 张</text>
+          <button wx:elif="{{item.photo && !item.reviewReady}}" class="btn" data-index="{{index}}" bindtap="photo" disabled="{{busy || loading}}">{{item.preview && item.preview.length?'重新核对':'核对'}} {{item.photoCount}} 张照片</button>
+          <button class="btn" data-index="{{index}}" data-op="reject" bindtap="action" disabled="{{busy}}">退回</button>
+          <button class="btn primary" data-index="{{index}}" data-op="approve" bindtap="action" disabled="{{busy || loading || (item.photo && !item.reviewReady)}}">同意发布</button>
+        </view>
+      </block>
+      <block wx:else><view class="line row spread"><text class="pill">{{item.status}}</text><button class="link compact" data-id="{{item.id}}" bindtap="open">查看详情 ›</button>
+        <button wx:if="{{item.canHide}}" class="btn compact" data-index="{{index}}" data-op="hideTask" bindtap="action" disabled="{{busy || loading}}">下架求助</button></view>
+        <view class="muted" wx:if="{{item.reviewed}}">审核于 {{item.reviewed}}</view><view class="body" wx:if="{{item.reason}}">{{item.reason}}</view></block>
+    </block>
+    <block wx:elif="{{tab==='tickets'||tab==='resolved'||tab==='incidents'}}">
+      <view class="row spread"><text class="pill">{{item.type}}</text><text class="muted">{{item.time}}</text></view>
+      <view class="body">{{item.reason}}</view>
+      <view class="notice body" wx:if="{{item.evidence}}">被举报内容 · {{item.evidence}}</view>
+      <block wx:if="{{tab==='tickets' && item.type==='私聊举报' && !item.related}}">
+        <view wx:if="{{item.messageTime}}" class="muted">原消息时间 · {{item.messageTime}}</view>
+        <button wx:if="{{item.contextCount}}" class="link compact line" disabled="{{busy}}" data-id="{{item.id}}" bindtap="evidenceAction">{{evidenceId===item.id?'收起对话':'查看对话证据（'+item.contextCount+' 条）'}} · 查看留痕</button>
+        <view wx:elif="{{item.requestedAt}}" class="muted line">已请求补充，举报人可自行决定是否提供。</view>
+        <button wx:else class="link compact line" disabled="{{busy}}" data-id="{{item.id}}" bindtap="evidenceAction">请举报人补充对话 ›</button>
+        <view wx:if="{{evidenceId===item.id}}" class="line">
+          <view class="muted">仅显示本案提交的片段，前后各最多 3 条。</view>
+          <view wx:for="{{evidence}}" wx:for-item="msg" wx:key="index" class="{{msg.anchor?'notice':'line'}}">
+            <view class="muted">{{msg.reporter?'举报人':'被举报人'}} · {{msg.time}}{{msg.anchor?' · 被举报原话':''}}</view>
+            <view class="body">{{msg.body}}</view>
+          </view>
+        </view>
+      </block>
+      <view class="muted line" wx:if="{{!item.related && !item.target && tab!=='incidents'}}">申请人编号 <text user-select>{{item.from}}</text></view>
+      <view class="muted line" wx:if="{{item.processing}}">账号已停止使用，资料清理尚未完成，可继续办理。</view>
+      <view class="muted line" wx:if="{{item.type==='注销申请' && item.penalty==='reply'}}">旧版仅回复了申请。如仍需注销，请由本人重新申请。</view>
+      <view class="body" wx:if="{{item.reply}}">处理结果 · {{item.reply}}</view>
+      <view class="actions">
+        <button class="btn" wx:if="{{item.ask}}" data-id="{{item.ask}}" bindtap="open">求助详情</button>
+        <block wx:if="{{tab==='tickets' && !item.related && item.type==='注销申请'}}">
+          <button wx:if="{{item.processing}}" class="btn primary" data-index="{{index}}" data-op="resume" bindtap="action" disabled="{{busy}}">继续办理注销</button>
+          <block wx:else>
+            <button class="btn" data-index="{{index}}" data-op="decline" bindtap="action" disabled="{{busy}}">退回申请</button>
+            <button class="btn primary" data-index="{{index}}" data-op="closeAccount" bindtap="action" disabled="{{busy}}">同意注销</button>
+          </block>
+        </block>
+        <button wx:elif="{{tab==='tickets' && !item.related}}" class="btn primary" data-index="{{index}}" data-op="resolve" bindtap="action" disabled="{{busy}}">处理</button>
+      </view>
+    </block>
+    <block wx:elif="{{tab==='boards'}}">
+      <view class="row spread"><text class="strong grow">{{item.pin?'置顶 · ':''}}{{item.title}}</text><text class="pill">{{item.status}}</text></view>
+      <view class="body">{{item.body}}</view><view class="muted line">{{item.when}}</view>
+      <view class="actions"><button class="btn" data-index="{{index}}" bindtap="bulletin">编辑</button><button wx:if="{{item.live}}" class="btn" data-index="{{index}}" data-op="off" bindtap="action">撤下</button></view>
+    </block>
+    <block wx:elif="{{tab==='logbook'}}">
+      <view class="row spread"><text class="strong">{{item.title}}</text><text class="muted">{{item.time}}</text></view>
+      <view wx:if="{{item.reason}}" class="body">{{item.reason}}</view>
+      <view class="muted line" user-select>经办 · {{item.by}}</view><view class="muted" user-select>对象 · {{item.subject}}</view>
+    </block>
+    <block wx:else>
+      <view class="row spread"><text class="strong">{{item.name}}</text><text class="pill">{{item.closing?'注销办理中':item.admin?'管理员':item.suspended||tab==='suspended'?'已暂停':'正常'}}</text></view>
+      <view class="muted line" user-select>{{item.id}}</view>
+      <block wx:if="{{tab==='people'}}">
+        <view class="muted">{{item.time}} 注册 · {{item.verified?'已绑定手机':'未绑定'}}</view><view class="muted">最近活跃 · {{item.last}}</view>
+        <view class="body">发布 {{item.published}}　参与 {{item.joined}}　完成 {{item.helped}}　感谢 {{item.thanks}}</view>
+        <button class="compact link line" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="incidents">收到举报 {{item.reports}}　处理处罚 {{item.penalties}} ›</button>
+      </block>
+      <view class="body" wx:if="{{item.reason}}">{{item.reason}}</view>
+      <view class="muted" wx:if="{{tab==='suspended'}}">{{item.time?'暂停于 '+item.time:'未记录暂停时间'}}</view>
+      <view class="actions" wx:if="{{!item.admin && !item.closing}}">
+        <button wx:if="{{item.suspended||tab==='suspended'}}" class="btn" data-index="{{index}}" data-op="restore" bindtap="action">恢复账号</button>
+        <button wx:else class="compact link" data-index="{{index}}" data-op="suspend" bindtap="action">暂停账号</button>
+      </view>
+    </block>
+  </view>
+  <view wx:if="{{loading}}" class="muted empty">正在读取…</view>
+  <view wx:elif="{{tab!=='dashboard' && tab!=='contact' && !items.length && !error}}" class="card empty">{{focus?'这条待办已处理、已撤回或已过期':'暂无记录'}}</view>
+  <view wx:if="{{more && !loading}}" class="load" bindtap="onReachBottom">查看更多</view>
+  <action-sheet sheet="{{sheet}}" busy="{{busy}}" bindclose="closeSheet" bindsubmit="submit"/>
+</view>

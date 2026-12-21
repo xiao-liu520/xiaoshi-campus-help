@@ -1,0 +1,22 @@
+<view class="room" style="padding-bottom: {{keyboard}}px">
+  <view class="head">
+    <view class="row spread"><image class="seal" wx:if="{{face}}" src="/faces/{{face}}.jpg"/><text class="section-heading grow">{{name || '互助私聊'}}</text><button wx:if="{{name && !retired}}" class="compact link" bindtap="block">{{blocked?'解除拉黑':'拉黑'}}</button></view>
+    <view class="muted">{{title}}</view>
+    <view class="muted">长按对方消息可举报，可附前后各 3 条对话供管理员核对。请勿发送私人信息。</view>
+  </view>
+  <scroll-view class="messages" scroll-y scroll-into-view="{{anchor}}" bindscroll="scrolled" bindscrolltolower="bottom">
+    <view wx:if="{{error}}" class="notice" bindtap="retry">{{error}} 轻触重试</view>
+    <view wx:elif="{{loading}}" class="muted empty">正在读取消息…</view>
+    <view wx:elif="{{!messages.length}}" class="muted empty">{{active?'从一句你好开始吧。':'没有聊天记录'}}</view>
+    <button class="load" wx:if="{{more}}" bindtap="older">查看更早消息</button>
+    <view wx:for="{{messages}}" wx:key="id" id="m{{item.id}}" class="message {{item.mine?'mine':''}}" bindlongpress="report" data-mine="{{item.mine}}" data-id="{{item.id}}">
+      <view class="muted">{{item.time}}</view><view class="bubble">{{item.body}}</view>
+    </view>
+  </scroll-view>
+  <view class="composer" wx:if="{{canSend}}">
+    <textarea class="field-value grow" value="{{draft}}" maxlength="500" adjust-position="{{false}}" bindinput="input" placeholder="输入消息"/>
+    <button class="btn primary" loading="{{busy}}" disabled="{{busy || !draft}}" bindtap="send">发送</button>
+  </view>
+  <view wx:elif="{{name}}" class="closed muted">{{blocked?'你已拉黑这位同学':'当前会话仅供查看'}}</view>
+  <action-sheet sheet="{{sheet}}" busy="{{busy}}" bindclose="closeSheet" bindsubmit="submit"/>
+</view>

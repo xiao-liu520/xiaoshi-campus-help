@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/hall/index",
+    "pages/workbench/index",
+    "pages/publish/index",
+    "pages/notice/index",
+    "pages/profile/index",
+    "pages/auth/index",
+    "pages/demand/index",
+    "pages/chat/index",
+    "pages/policy/index",
+    "pages/settings/index",
+    "pages/help/index",
+    "pages/admin/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f6f1e7",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "小狮搭把手",
+    "backgroundColor": "#f6f1e7"
+  },
+  "tabBar": {
+    "color": "#776b60",
+    "selectedColor": "#b8432f",
+    "backgroundColor": "#fffdf8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/hall/index",
+        "text": "大厅"
+      },
+      {
+        "pagePath": "pages/workbench/index",
+        "text": "互助"
+      },
+      {
+        "pagePath": "pages/publish/index",
+        "text": "发布"
+      },
+      {
+        "pagePath": "pages/notice/index",
+        "text": "消息"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ],
+    "custom": true
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true,
+  "sitemapLocation": "sitemap.json"
+}

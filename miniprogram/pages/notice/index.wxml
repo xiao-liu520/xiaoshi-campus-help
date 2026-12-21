@@ -1,0 +1,31 @@
+<brand-bar id="brand"/>
+<view class="page tab-page stack">
+  <view class="hero">
+    <view class="row spread"><view class="display">消息</view>
+      <button wx:if="{{!guest}}" class="link compact" bindtap="clear" disabled="{{busy}}">全部已读</button>
+      <button class="btn" bindtap="refresh" disabled="{{loading}}">刷新</button>
+    </view>
+    <view class="tabs">
+      <button class="btn {{tab==='chat'?'primary':''}}" bindtap="tab" data-tab="chat">互助私聊 <text wx:if="{{box.chat}}" class="unread-num">{{box.chat}}</text></button>
+      <button class="btn {{tab==='system'?'primary':''}}" bindtap="tab" data-tab="system">互助通知 <text wx:if="{{box.system}}" class="unread-num">{{box.system}}</text></button>
+      <button wx:if="{{box.canManage}}" class="btn {{tab==='admin'?'primary':''}}" bindtap="tab" data-tab="admin">管理通知 <text wx:if="{{box.admin}}" class="unread-num">{{box.admin}}</text></button>
+    </view>
+  </view>
+  <view wx:for="{{items}}" wx:key="id" class="card list-paper" style="--lag:{{index%10*60}}ms" bindtap="visit" data-index="{{index}}" hover-class="pressed">
+    <view class="row">
+      <block wx:if="{{tab==='chat'}}"><image wx:if="{{item.face}}" class="seal" src="/faces/{{item.face}}.jpg"/><text wx:else class="seal">{{item.initial}}</text></block>
+      <text wx:elif="{{!item.read}}" class="dot"></text>
+      <text class="strong grow">{{tab==='chat'?item.name:item.title}}</text><text class="muted">{{item.time}}</text>
+      <text class="unread-num" wx:if="{{item.unreadCount}}">{{item.unreadCount}}</text>
+    </view>
+    <view class="body">{{tab==='chat'?(item.last || (item.active?'可以开始沟通了':'没有聊天记录')):item.detail}}</view>
+    <view wx:if="{{tab==='chat'}}" class="muted line">{{item.blocked?'已拉黑 · ':''}}{{item.active?'':'已结束 · '}}{{item.title}}</view>
+    <view wx:elif="{{item.caseId}}" class="link line">预览补充范围 ›</view>
+    <view wx:elif="{{item.tab || item.room || item.ask}}" class="link line">{{item.tab?'查看待办':item.room?'进入私聊':'查看求助'}} ›</view>
+  </view>
+  <view wx:if="{{error}}" class="notice" bindtap="refresh">{{error}} 轻触重试</view>
+  <view wx:elif="{{loading}}" class="muted empty">正在读取…</view>
+  <view wx:elif="{{guest}}" class="card empty">登录后查看消息<button class="btn primary inline" bindtap="login">微信登录</button></view>
+  <view wx:elif="{{!items.length}}" class="card empty">{{tab==='chat'?'选中帮手后，会话会出现在这里。':'暂时没有新通知。'}}</view>
+  <view wx:if="{{more && !loading}}" class="load" bindtap="onReachBottom">查看更多</view>
+</view>

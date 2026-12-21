@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "管理中心",
+  "usingComponents": {
+    "action-sheet": "/components/action-sheet/index"
+  },
+  "enablePullDownRefresh": true
+}

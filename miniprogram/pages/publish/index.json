@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "发布求助",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "brand-bar": "/components/brand/index"
+  }
+}

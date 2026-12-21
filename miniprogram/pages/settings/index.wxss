@@ -1,0 +1,2 @@
+.context{display:block;max-width:100%;padding:6rpx 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:24rpx}
+.card>.row.spread{width:100%}

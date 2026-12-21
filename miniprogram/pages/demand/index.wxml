@@ -1,0 +1,61 @@
+<view class="page stack">
+  <view wx:if="{{error}}" class="notice" bindtap="load">{{error}} 轻触重试</view>
+  <view wx:if="{{loading}}" class="muted empty">正在读取求助…</view>
+  <block wx:if="{{task}}">
+    <view class="card posting {{task.color}}"><view class="tape"/>
+      <view class="row spread"><view class="tag"><view class="ico ic-{{task.tone}}"/>{{task.category}}</view><text class="pill">{{task.status}}</text></view>
+      <view class="title">{{task.title}}</view>
+      <image wx:if="{{task.face}}" class="seal" src="/faces/{{task.face}}.jpg"/><view class="muted">{{task.ownerName}} · {{task.campus}} · {{task.place}}</view>
+      <view class="body">{{task.body}}</view>
+      <view class="gallery" wx:if="{{task.photo}}"><image wx:for="{{photos}}" wx:key="*this" class="tile" data-index="{{index}}" bindtap="preview" src="{{item}}" mode="aspectFill"/></view>
+      <view class="row spread line"><text class="muted">{{task.deadline}} 报名截止</text><text class="highlight">已选 {{task.filled}} / {{task.capacity}} 人</text></view>
+      <view wx:if="{{task.reason}}" class="body link">{{task.reason}}</view>
+    </view>
+    <view wx:if="{{task.canHide}}" class="row spread card"><text class="muted">管理员操作</text>
+      <button class="btn compact" bindtap="hideTask" disabled="{{busy}}">下架求助</button>
+    </view>
+    <button wx:if="{{task.owner && !task.hidden && (task.state==='REJECTED'||task.state==='EXPIRED'||task.state==='CLOSED'||task.state==='SOLVED')}}" class="btn" bindtap="repost">复制内容再发布</button>
+    <button wx:if="{{task.owner || task.applied}}" class="link compact" bindtap="preferences">微信提醒设置 ›</button>
+    <view wx:if="{{task.owner && task.state==='REVIEW'}}" class="card">审核结果会发到「消息 → 互助通知」。
+      <button class="btn primary line" wx:if="{{reviewTemplates.length && !subscribed}}" bindtap="subscribeReview" disabled="{{busy}}">微信提醒我审核结果</button>
+      <view wx:if="{{subscribed}}" class="muted line">已申请微信一次性提醒</view>
+    </view>
+    <view wx:if="{{task.owner && task.count && !task.hidden}}" class="card">
+      <view class="section-heading">报名同学 · {{task.count}}</view>
+      <view class="muted">{{task.capacity>1?'可一次勾选多人，也能分批选择。':''}}选中后单独沟通、分别完成。</view>
+      <view class="line" wx:for="{{task.candidates}}" wx:key="application">
+        <view class="row"><image wx:if="{{item.face}}" class="seal" src="/faces/{{item.face}}.jpg"/><text class="strong">{{item.name}}</text><text wx:if="{{item.badge}}" class="highlight">{{item.badge}}</text><text wx:if="{{item.selected}}" class="pill">{{item.done?'已完成':'已选中'}}</text></view>
+        <view class="muted body">帮忙 {{item.helped}} 次 · 收到 {{item.thanksCount}} 次感谢</view>
+        <view wx:if="{{item.bio}}" class="muted">{{item.bio}}</view><view class="body">{{item.note}}</view>
+        <view class="actions">
+          <button wx:if="{{!item.selected && task.state==='OPEN' && task.capacity>1}}" class="btn {{item.checked?'primary':''}}" data-application="{{item.application}}" bindtap="pick" disabled="{{busy}}">{{item.checked?'✓ 已勾选':'勾选这位'}}</button>
+          <button wx:elif="{{!item.selected && task.state==='OPEN'}}" class="btn primary" data-op="select" data-name="{{item.name}}" data-application="{{item.application}}" bindtap="action" disabled="{{busy}}">选这位同学</button>
+          <button wx:if="{{item.selected}}" class="btn" data-room="{{item.room}}" bindtap="chat">{{item.done?'查看记录':'单独私聊'}}</button>
+          <block wx:if="{{item.selected && !item.done && active}}">
+            <button class="btn primary" data-room="{{item.room}}" data-name="{{item.name}}" data-op="solve" bindtap="action" disabled="{{busy}}">完成并感谢</button>
+            <button class="compact link" data-room="{{item.room}}" data-op="rematch" bindtap="action" disabled="{{busy}}">结束对接</button>
+          </block>
+          <button class="compact muted" data-application="{{item.application}}" data-op="report" bindtap="action">举报</button>
+        </view>
+      </view>
+      <view wx:if="{{task.capacity>1 && task.state==='OPEN'}}" class="choose-bar">
+        <button class="btn primary full" bindtap="selectGroup" disabled="{{busy || !picks.length}}">确认选择 {{picks.length}} 人 · 还可选 {{task.left-picks.length}} 人</button>
+      </view>
+    </view>
+    <view wx:if="{{task.owner && !task.stopped && (task.state==='OPEN' || task.state==='REVIEW' || task.state==='MATCHED')}}" class="actions">
+      <button class="btn full" data-op="end" bindtap="action" disabled="{{busy}}">{{task.state==='REVIEW'?'撤回求助':'停止招募'}}</button>
+    </view>
+    <view wx:if="{{!task.owner && !task.hidden}}" class="card">
+      <view wx:if="{{task.applied}}"><view class="strong">{{task.done?'本次互助已完成':task.helper?'你已被选中':task.state==='OPEN'?'已报名，等待发布者选择':task.waiting?'目前已满员，如有空缺可补位':'招募已结束，本次未被选中'}}</view><view class="body muted">{{task.myNote}}</view><view class="body link" wx:if="{{task.thanks}}">{{task.thanks}}</view></view>
+      <view wx:elif="{{task.state==='OPEN'}}" class="muted">报名留言仅发布者可见，选中后可私聊。</view>
+      <view class="actions">
+        <button wx:if="{{task.helper}}" class="btn primary grow" data-room="{{task.room}}" bindtap="chat">{{task.done?'查看聊天记录':'联系发布者'}}</button>
+        <button wx:if="{{task.helper && !task.done && active}}" class="btn" data-op="rematch" data-room="{{task.room}}" bindtap="action">退出互助</button>
+        <button wx:if="{{!task.applied && task.state==='OPEN'}}" class="btn primary grow" data-op="apply" bindtap="action">我能帮忙</button>
+        <button wx:if="{{task.applied && !task.helper && active}}" class="btn" data-op="withdraw" bindtap="action">撤回报名</button>
+        <button class="compact link" data-op="report" bindtap="action">举报求助</button>
+      </view>
+    </view>
+  </block>
+  <action-sheet sheet="{{sheet}}" busy="{{busy}}" bindclose="closeSheet" bindsubmit="submit"/>
+</view>

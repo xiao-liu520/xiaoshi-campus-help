@@ -1,0 +1,19 @@
+.page.stack{animation:none}
+.management{gap:12rpx;margin-bottom:0}
+.management .tab{font-size:25rpx;padding:13rpx 18rpx}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14rpx}
+.metric{padding:22rpx 16rpx;border:1px solid var(--line);background:var(--card);border-radius:20rpx}
+.first{background:#fce9d4}
+.first .figure{color:var(--brick)}
+.figure{font-family:var(--serif);font-size:46rpx;font-weight:800;margin-top:8rpx}
+.metric .muted{font-size:23rpx}
+.metric:last-child{grid-column:span 3;display:flex;align-items:center;justify-content:space-between}
+.lineplot{position:relative;height:0;padding-bottom:33.3333%;border-bottom:1px solid #a89b85;margin:70rpx 10rpx 18rpx;background:repeating-linear-gradient(0deg,transparent,transparent 24%,#ede2d0 25%)}
+.segment,.point{position:absolute;background:var(--brick)}
+.segment{height:4rpx;transform-origin:0 50%}
+.point{width:10rpx;height:10rpx;transform:translate(-50%,-35%);border-radius:100%}
+.point text{position:absolute;bottom:15rpx;left:50%;transform:translateX(-50%);font-size:24rpx}
+.distribution{display:grid;grid-template-columns:142rpx 1fr 62rpx;align-items:center;gap:22rpx;font-size:26rpx;margin-top:18rpx}
+.track,.track view{background:#ede6d6;height:16rpx;border-radius:12rpx}
+.track view{background:#c76a46}
+.leaf view{background:#65876a}

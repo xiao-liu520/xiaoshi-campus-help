@@ -1,0 +1,29 @@
+<view wx:if="{{sheet}}" class="overlay">
+  <view class="shade" catchtap="close" catchtouchmove="absorb"></view>
+  <scroll-view scroll-y class="sheet">
+    <view class="section-heading">{{sheet.title}}</view>
+    <view class="muted field" wx:if="{{sheet.hint}}">{{sheet.hint}}</view>
+    <view class="field" wx:for="{{sheet.fields}}" wx:key="key">
+      <label class="label" for="sheet-{{item.key}}">{{item.label}}</label>
+      <picker wx:if="{{item.type === 'select'}}" mode="selector" range="{{item.options}}" range-key="label" bindchange="select" data-key="{{item.key}}">
+        <view class="picker">{{labels[item.key]}}</view>
+      </picker>
+      <picker wx:elif="{{item.type === 'date' || item.type === 'time'}}" mode="{{item.type}}" value="{{values[item.key]}}" bindchange="input" data-key="{{item.key}}">
+        <view class="picker">{{values[item.key] || '请选择'}}</view>
+      </picker>
+      <textarea wx:elif="{{item.type === 'textarea'}}" id="sheet-{{item.key}}" class="field-value" value="{{values[item.key]}}" placeholder="{{item.placeholder}}" maxlength="{{item.maxlength || 800}}" bindinput="input" data-key="{{item.key}}" />
+      <input wx:else id="sheet-{{item.key}}" class="field-value" type="{{item.type || 'text'}}" value="{{values[item.key]}}" placeholder="{{item.placeholder}}" maxlength="{{item.maxlength || 128}}" bindinput="input" data-key="{{item.key}}" />
+    </view>
+    <block wx:if="{{sheet.transcript}}">
+      <view class="strong line">提交内容预览</view>
+      <block wx:for="{{sheet.transcript}}" wx:key="index">
+        <view wx:if="{{item.anchor || sheet.supplement || values.scope==='context'}}" class="{{item.anchor?'notice':'line'}}">
+          <view class="muted">{{item.reporter?'我':'对方'}} · {{item.time}}{{item.anchor?' · 被举报原话':''}}</view>
+          <view class="body">{{item.body}}</view>
+        </view>
+      </block>
+    </block>
+    <view wx:if="{{error}}" class="notice">{{error}}</view>
+    <view class="actions"><button class="btn grow" bindtap="close" disabled="{{busy}}">返回</button><button class="btn primary grow" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{sheet.submit || '确认'}}</button></view>
+  </scroll-view>
+</view>

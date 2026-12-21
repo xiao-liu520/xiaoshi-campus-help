@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "openapi": [
+      "security.msgSecCheck", "subscribeMessage.send"
+    ]
+  },
+  "triggers": [{"name":"mutualTick","type":"timer","config":"0 */5 * * * * *"}]
+}

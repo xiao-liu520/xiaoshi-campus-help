@@ -1,0 +1,16 @@
+node_modules/
+miniprogram_npm/
+project.private.config.json
+*.local.*
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.log
+*.zip
+.DS_Store
+.idea/
+.vscode/
+coverage/
+微信后台资料/

@@ -1,0 +1,6 @@
+<view wx:if="{{!hidden}}" class="dock">
+  <view wx:for="{{items}}" wx:key="path" class="dock-tab {{current===item.path?'current':''}} {{item.icon==='post'?'publish-tab':''}}" role="button" aria-label="{{item.label}}" data-path="{{item.path}}" hover-class="touched" hover-stay-time="160" bindtap="switchPage">
+    <view class="dock-symbol"><view class="ico ic-{{item.icon}}"/><text class="bubble-count" wx:if="{{item.icon==='bell' && count}}">{{count}}</text></view>
+    <view class="dock-label">{{item.label}}</view>
+  </view>
+</view>

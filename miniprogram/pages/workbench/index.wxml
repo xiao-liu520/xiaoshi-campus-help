@@ -1,0 +1,27 @@
+<brand-bar id="brand"/>
+<view class="page tab-page stack">
+  <view class="hero">
+    <view class="row spread"><view class="display">我的互助</view><button class="btn primary" bindtap="refresh" disabled="{{loading}}">{{loading?'刷新中…':'↻ 刷新'}}</button></view>
+    <view class="muted body">管理已发布的求助，查看报名和互助进度。</view>
+    <view class="tabs">
+      <button class="btn {{tab==='owned'?'primary':''}}" data-tab="owned" bindtap="tab">我发布的求助</button>
+      <button class="btn {{tab==='joined'?'primary':''}}" data-tab="joined" bindtap="tab">我参与的互助</button>
+    </view>
+  </view>
+  <view class="posting {{item.color}}" style="--tilt:{{item.tilt}}deg;--lag:{{index%10*60}}ms" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="open" hover-class="pressed">
+    <view class="{{item.pin?'pin':'tape'}}"/>
+    <view class="row"><view class="tag"><view class="ico ic-{{item.tone}}"/>{{item.category}}</view><text class="muted">{{item.campus}}</text>
+      <view class="grow"/>
+      <text wx:if="{{item.hidden}}" class="pill">已下架</text>
+      <text wx:elif="{{item.done || (tab==='owned' && item.state==='SOLVED')}}" class="finished">{{item.done?'已帮忙':'已解决'}}</text>
+      <text wx:else class="pill">{{item.selected?'已选中':tab==='owned'?item.status:item.state==='OPEN'?'等待选择':item.waiting?'满员候补':'未被选中'}}</text>
+    </view>
+    <view class="title">{{item.title}}</view>
+    <view class="row spread note-foot"><text class="muted"><text class="highlight">{{item.filled}} / {{item.capacity}} 人已选</text> · {{item.count}} 人报名</text><text class="link">{{tab==='owned'?'管理求助':'查看进展'}} ›</text></view>
+  </view>
+  <view wx:if="{{error}}" class="notice" bindtap="refresh">{{error}} 轻触重试</view>
+  <view wx:elif="{{loading}}" class="empty muted">加载中…</view>
+  <view wx:elif="{{guest}}" class="card empty">登录后查看互助记录<button class="btn primary inline" bindtap="login">微信登录</button></view>
+  <view wx:elif="{{!items.length}}" class="card empty"><view>这里还没有记录</view><button wx:if="{{tab==='owned'}}" class="btn primary inline" bindtap="publish">发布求助</button><button wx:else class="btn primary inline" bindtap="hall">去大厅看看</button></view>
+  <view wx:if="{{more && !loading}}" class="load" bindtap="onReachBottom">查看更多</view>
+</view>

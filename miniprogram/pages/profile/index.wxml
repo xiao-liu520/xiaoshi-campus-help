@@ -1,0 +1,61 @@
+<brand-bar id="brand"/>
+<view class="page tab-page stack">
+  <view class="hero">
+    <view class="row">
+      <view class="seal portrait" bindtap="showAvatar" aria-label="更换头像"><image wx:if="{{choosing ? picked : user.face}}" class="portrait-img" src="/faces/{{choosing ? picked : user.face}}.jpg"/><text wx:elif="{{user}}">{{initial}}</text><view wx:else class="ico ic-user"/></view>
+      <view class="grow"><view class="kicker">{{admin?'个人中心 · 互助管理员':'个人中心'}}{{user.verified?' · 手机号已验证':''}}</view><view class="display">{{user?user.name:'你好，同学'}}</view></view>
+      <text wx:if="{{user.badge}}" class="highlight">{{user.badge}}</text>
+    </view>
+    <button wx:if="{{user && !user.suspended && !choosing}}" class="link compact line" bindtap="showAvatar">更换头像</button>
+    <view wx:if="{{choosing}}" class="line">
+      <view class="row spread"><text class="strong">挑个校园伙伴</text>
+        <button class="link compact" data-face="" bindtap="pickFace" disabled="{{busy}}">{{picked?'用昵称首字':'已选昵称首字'}}</button>
+      </view>
+      <view class="face-grid">
+        <button wx:for="{{faces}}" wx:key="key" class="face-choice {{picked===item.key?'picked':''}}"
+          aria-label="{{item.name}}{{picked===item.key?'，已选中':''}}" bindtap="pickFace" data-face="{{item.key}}" disabled="{{busy}}">
+          <image src="/faces/{{item.key}}.jpg"/><text wx:if="{{picked===item.key}}" class="mark">✓</text>
+        </button>
+      </view>
+      <view class="muted">头像将显示在非匿名求助、报名资料和私聊中。</view>
+      <view wx:if="{{error}}" class="notice">{{error}}</view>
+      <view class="actions">
+        <button class="btn grow" bindtap="showAvatar" disabled="{{busy}}">取消</button>
+        <button class="btn primary grow" disabled="{{busy || picked===(user.face || '')}}" loading="{{busy}}" bindtap="saveAvatar">{{picked?'确认使用':'恢复默认'}}</button>
+      </view>
+    </view>
+    <view class="body muted">{{user?(user.bio || '从一次小小的帮助开始。'):'用微信登录即可管理资料和反馈问题。发布求助、报名帮忙前需要验证手机号。'}}</view>
+    <view wx:if="{{user}}" class="row stats"><view class="grow"><text class="number highlight">{{user.helped}}</text> 次帮忙</view><view class="grow"><text class="number highlight">{{user.thanks}}</text> 次感谢</view></view>
+    <view class="muted body" wx:if="{{closing}}">注销正在办理，账号已停止使用。办结后可在这里查看结果。</view>
+    <view class="muted body" wx:elif="{{!user && closedAt}}">账号已注销。重新登录会创建新账号。</view>
+    <button wx:if="{{!closing && (!user || !user.suspended)}}" class="btn primary inline" bindtap="login">{{user?'编辑资料':'微信登录'}}</button>
+    <view wx:elif="{{user.suspended}}" class="notice">账号已暂停，可在下方申诉。</view>
+  </view>
+  <view wx:if="{{error && !choosing}}" class="notice" bindtap="onShow">{{error}} 轻触重试</view>
+  <view class="card menu">
+    <button wx:if="{{admin && user && !user.suspended}}" bindtap="reviewQueue">求助审核 <text>›</text></button>
+    <button wx:if="{{admin && user && !user.suspended}}" bindtap="admin">管理中心 <text wx:if="{{pending}}" class="unread-num">{{pending}}</text><text>›</text></button>
+    <button wx:if="{{user && !user.suspended}}" bindtap="settings">通知与隐私 <text>›</text></button>
+    <button bindtap="help">使用帮助 <text>›</text></button>
+    <button wx:if="{{user && !user.suspended && !user.verified}}" bindtap="verify">{{user.legacy?'重新验证手机号':'验证手机号'}} <text>参与互助前完成 ›</text></button>
+    <button bindtap="policy">用户协议与隐私指引 <text>›</text></button>
+    <button wx:if="{{user}}" data-type="反馈" bindtap="support">意见反馈 <text>›</text></button>
+    <button wx:if="{{user.suspended}}" data-type="申诉" bindtap="support">账号申诉 <text>›</text></button>
+    <block wx:if="{{user && cancellation.pending}}">
+      <button bindtap="withdrawClosure" disabled="{{busy}}">注销申请待审核 <text class="link">撤回申请 ›</text></button>
+    </block>
+    <block wx:elif="{{user}}">
+      <view wx:if="{{cancellation.legacy}}" class="muted body">此前的申请只收到回复，账号仍保留。如仍需注销，请重新申请。</view>
+      <view wx:if="{{cancellation.declined}}" class="muted body">上次申请已退回 · {{cancellation.reason}}</view>
+      <button data-type="注销申请" bindtap="support">{{cancellation?'重新申请注销':'申请注销账号'}} <text>›</text></button>
+    </block>
+  </view>
+  <view class="card"><view class="section-heading">联系运营方</view>
+    <view class="muted">{{config.operator || '小狮搭把手运营方'}}</view>
+    <operator-contact id="operator-contact"/>
+    <view wx:if="{{id}}" class="line row spread" bindtap="toggleId"><text class="muted">互助编号 · 尾号 {{suffix}}</text><text class="link">{{reveal?'收起':'查看编号'}}</text></view>
+    <view wx:if="{{reveal}}" class="body"><text user-select>{{id}}</text><view class="muted">长按编号可复制</view></view>
+  </view>
+  <view class="empty muted" wx:if="{{config.filingNumber}}">{{config.filingNumber}}<view><text user-select>https://beian.miit.gov.cn/</text></view></view>
+  <action-sheet sheet="{{sheet}}" busy="{{busy}}" bindclose="closeSheet" bindsubmit="submit"/>
+</view>

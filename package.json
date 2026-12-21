@@ -1,0 +1,13 @@
+{
+  "name": "foshan-campus-help",
+  "version": "1.0.9",
+  "private": true,
+  "scripts": {
+    "check:sdk": "node scripts/check-sdk.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check-mini.js",
+    "release": "node scripts/check-mini.js --release",
+    "configure": "node scripts/configure-mini.js",
+    "build": "npm run check && npm test"
+  }
+}

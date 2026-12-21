@@ -1,0 +1,32 @@
+.dock {
+  position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:60;
+  height:64px; display:flex; align-items:stretch; justify-content:space-around; padding:0 6px;
+  border:1.5px solid #2a2420; border-radius:20px; color:#776b60;
+  background:rgba(255,253,248,.96); backdrop-filter:blur(10px);
+  box-shadow:0 3px 0 #2a2420,0 16px 30px rgba(60,40,20,.18);
+  animation:dock-in 520ms cubic-bezier(.34,1.56,.64,1) both 200ms;
+}
+.dock-tab,.dock-symbol {display:flex; align-items:center; justify-content:center;}
+.dock-tab {flex:1; flex-direction:column; position:relative;}
+.dock-symbol {transition:transform 300ms cubic-bezier(.34,1.56,.64,1);position:relative;}
+.dock-symbol .ico {width:21px;height:21px}
+.dock-label {margin-top:3px;font-size:11px;line-height:14px;font-weight:600;}
+.dock-tab.current .dock-symbol {transform:translateY(-2px)}
+.current .dock-label {opacity:0}
+.dock-tab.current::after {content:"";position:absolute;bottom:7px;width:4px;height:4px;background:#b8432f;border-radius:50%}
+.dock-tab.touched .dock-symbol {transform:scale(.86)}
+.dock .publish-tab .dock-symbol {
+  width:50px;height:50px;margin-top:-26px;background:#b8432f;
+  border:1.5px solid #2a2420;border-radius:16px;box-shadow:0 3px 0 #2a2420;
+  transform:rotate(-6deg)
+}
+.publish-tab .dock-symbol::before {content:"";position:absolute;left:-6px;right:-6px;top:-6px;bottom:-6px;border:2px solid #b8432f;border-radius:20px;opacity:0;animation:dock-pulse 2.6s ease-out infinite 1.2s}
+.publish-tab .ico {width:24px;height:24px}
+.publish-tab .dock-label {opacity:1;color:#2a2420}
+.publish-tab.current::after {display:none}
+.dock .publish-tab.touched .dock-symbol {transform:rotate(0) translateY(2px);box-shadow:0 1px 0 #2a2420}
+@keyframes dock-in {from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dock-pulse {0%{opacity:.55;transform:scale(.9)}70%,100%{opacity:0;transform:scale(1.25)}}
+@media (prefers-reduced-motion: reduce){.dock,.publish-tab .dock-symbol::before{animation:none}}
+
+.bubble-count{position:absolute;top:-9px;left:13px;font-size:11px;font-weight:700;padding:0 4px;background:#bd392e;border:2px solid #fffdf8;color:white;line-height:16px;min-width:9px;border-radius:14px;text-align:center}

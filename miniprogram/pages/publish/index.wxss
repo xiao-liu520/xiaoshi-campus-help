@@ -1,0 +1,29 @@
+.page{padding:14px 12px calc(112px + env(safe-area-inset-bottom))}
+.type-paper,.writing{padding:16px 14px;animation:paper-settle .38s var(--out) backwards}
+.page-title{font-size:24px}
+.type-paper .btn,.writing .btn{font-size:13px;min-height:34px;padding:8px 13px}
+.quick,.choice{display:grid;align-items:center;text-align:left;background:var(--card);border:1px solid var(--strong-line);border-radius:14px;transition:transform .22s var(--spring),background .22s ease}
+.quick{grid-template-columns:44px minmax(0,1fr) 16px;gap:12px;margin:18px 0 20px;padding:15px 12px;background:#f6edda;font-size:16px}
+.tile{width:44px;height:44px;border-radius:12px;background:var(--yellow);display:flex;align-items:center;justify-content:center}
+.tile .ico{width:21px;height:21px}
+.type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice{grid-template-columns:32px 1fr auto;column-gap:6px;min-height:84px;padding:12px 9px;font-size:14px}
+.choice .tile{width:32px;height:32px;border-radius:10px;background:var(--wash)}
+.choice .tile .ico{width:19px;height:19px}
+.t-errand .tile{background:#f9e3cd}.t-study .tile{background:#e0e8f4}.t-parcel .tile{background:#f2e4cf}.t-borrow .tile{background:#e1eee6}.t-team .tile{background:#ede4f4}.t-help .tile{background:#f4e2e6}
+.arrow{font-size:15px;color:#91a197}
+.tip{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.45}
+.choice .tip{grid-column:1 / -1}
+.choice.pushed,.quick.pushed{background:#f8eedf;border-color:var(--brick);transform:translateY(2px) scale(.98)}
+.preview-label{padding:14rpx 4rpx 10rpx}
+.note-foot .row{gap:6px;margin-bottom:4px}
+.note-foot .ico{width:15px;height:15px}
+@media(max-width:359px){.choice{grid-template-columns:27px 1fr;font-size:13px;padding:9px 6px;column-gap:5px}.choice .tile{width:27px;height:27px}.arrow{display:none}.type-grid{gap:8px}.quick{gap:7px;padding:12px 9px}.choice .tip{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.writing,.type-paper{animation:none}}
+
+.gallery .tile{width:100%;height:auto;display:block;background:transparent}
+
+.field .row .label{margin-bottom:0}
+.field .row.spread{margin-bottom:8rpx}
+.field input.invalid,.field textarea.invalid{border-color:var(--brick);background:#fff7ef}
+.field-error{margin-top:8rpx;color:var(--dark-red);font-size:25rpx;font-weight:600}

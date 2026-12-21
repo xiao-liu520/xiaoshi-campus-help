@@ -1,0 +1,5 @@
+.phone-box, .code-row { display:flex; align-items:center; gap:16rpx; }
+.phone-box { background:var(--card); border:1px solid var(--strong-line); border-radius:20rpx; padding:0 19rpx; min-height:80rpx; }
+.prefix { color:var(--soft); font-weight:650; padding-right:16rpx; border-right:1px solid var(--strong-line); }
+.sms-agree { display:block; font-size:25rpx; line-height:1.65; color:var(--soft); margin:10rpx 0 22rpx; }
+.code-row .code-button { min-width:206rpx; min-height:76rpx; background:var(--blush); border-color:var(--blush); font-weight:650; font-size:26rpx; }
