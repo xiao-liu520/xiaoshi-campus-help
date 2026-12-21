@@ -123,7 +123,7 @@ function service({ db, sms, screen, admins, files, push, now = Date.now }) {
   const reports=evidenceTools({db,ensure,must,digest,notice,log})
   const close=closures({db,admins,id,digest,ensure,must,text,log,notice})
   const images=media({db,files,ensure,id,must})
-  // 直接下架和举报处理共用一条事务路径，避免只从大厅移除、私聊却还能发送。
+  // 下架与关闭相关私聊在同一事务中完成。
   async function hideTask(tx, actor, task, reason, time) {
     const user=await must(tx,'people',actor)
     ensure(admins.includes(actor) && !user.suspended && user.policy===policy,'仅有效管理员可下架')

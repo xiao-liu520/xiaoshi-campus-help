@@ -37,7 +37,6 @@ Component({
       if (!this.data.wechat || this.copying) return
       this.copying = true
       try {
-        // 复制前复核，防止管理员刚换号或撤下时复制到旧号。
         this.receive(await api.call('operatorContact'))
         if (this.hidden) return
         if (!this.data.wechat) return ui.toast('运营微信已撤下，请使用意见反馈')

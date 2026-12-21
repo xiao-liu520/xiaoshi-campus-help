@@ -12,17 +12,19 @@ function date(n, short = false) {
 }
 
 function task(t) {
+  const tone = tones[options.categories.indexOf(t.category)]
+  const seed = parseInt(t.id.slice(-4), 16)
   return {
     ...t,
     status: t.hidden ? '已下架' : statuses[t.state],
     deadline: date(t.until, true) || '时间待核实',
     left: t.capacity - t.filled,
-    tone: tones[options.categories.indexOf(t.category)],
-    color: 't-' + tones[options.categories.indexOf(t.category)],
+    tone,
+    color: 't-' + tone,
     initial: t.ownerName.slice(0,1),
     time: date(t.created, true) || '暂无时间',
-    tilt: ((parseInt(t.id.slice(-4),16) % 13) - 6) / 16,
-    pin: parseInt(t.id.slice(-4),16) % 3 === 0
+    tilt: (seed % 13 - 6) / 16,
+    pin: seed % 3 === 0
   }
 }
 

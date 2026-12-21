@@ -70,7 +70,7 @@ test('公告栏按校区、关键词和人数筛选，分类统计不包含未�
   assert.equal(muted.overview.active,0)
 })
 
-test('首屏统计覆盖所有分页，今日新贴按北京时间零点重算', async () => {
+test('首屏统计覆盖所有分页，今日新帖按北京时间零点重算', async () => {
   const f = fixture()
   await f.setup()
   for (let i=0; i<21; i++) await f.make(2, true, {until: Date.UTC(2026,11,13)})

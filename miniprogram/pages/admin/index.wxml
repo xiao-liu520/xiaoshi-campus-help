@@ -105,7 +105,7 @@
       </block>
       <view class="muted line" wx:if="{{!item.related && !item.target && tab!=='incidents'}}">申请人编号 <text user-select>{{item.from}}</text></view>
       <view class="muted line" wx:if="{{item.processing}}">账号已停止使用，资料清理尚未完成，可继续办理。</view>
-      <view class="muted line" wx:if="{{item.type==='注销申请' && item.penalty==='reply'}}">旧版仅回复了申请。如仍需注销，请由本人重新申请。</view>
+      <view class="muted line" wx:if="{{item.type==='注销申请' && item.penalty==='reply'}}">这条申请已回复，账号仍在使用。注销需由本人重新申请。</view>
       <view class="body" wx:if="{{item.reply}}">处理结果 · {{item.reply}}</view>
       <view class="actions">
         <button class="btn" wx:if="{{item.ask}}" data-id="{{item.ask}}" bindtap="open">求助详情</button>

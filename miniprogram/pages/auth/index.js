@@ -12,12 +12,12 @@ Page({
   },
   load() {
     return ui.run(this, async () => {
-      const { user, smsAvailable, closing } = await api.call('session')
+      const { user, smsAvailable = false, closing } = await api.call('session')
       if(closing) throw Error('注销正在办理，暂时无法登录')
       const needsPhone = this.requested && !user?.verified
-      const verify = needsPhone && !!smsAvailable
+      const verify = needsPhone && smsAvailable
       this.setData({ existing: !!user, legacy: !!user?.legacy, renew: !!user && user.policy !== ui.policy, name: user?.name || '', bio: user?.bio || '',
-        verify, smsAvailable: !!smsAvailable, smsPaused: needsPhone && !smsAvailable, loading: false })
+        verify, smsAvailable, smsPaused: needsPhone && !smsAvailable, loading: false })
       if (verify && wx.getPrivacySetting) {
         this.setData({ privacy: true })
         wx.getPrivacySetting({ success: r => this.setData({ privacy: r.needAuthorization }) })

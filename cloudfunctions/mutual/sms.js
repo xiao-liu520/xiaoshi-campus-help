@@ -57,7 +57,7 @@ function smsService(db, env, now = Date.now, provider = aliyun) {
   const tag = value => createHmac('sha256', env.PNVS_KEY_SECRET).update('sms:' + value).digest('hex').slice(0, 32)
   const owner = uid => tag('user:' + uid)
   const number = phone => tag('phone:' + phone)
-  // 独立绑定索引不会随限流窗口清除。密钥发生变化时暂停新绑定，防止产生第二套索引。
+  // 手机号绑定索引独立于限流窗口，绑定密钥由版本标记校验。
   const binding = value => createHmac('sha256', env.PHONE_BIND_KEY || env.PNVS_KEY_SECRET)
     .update('unique:v1:' + value).digest('hex').slice(0, 32)
   const stamp = binding('version')
@@ -78,7 +78,7 @@ function smsService(db, env, now = Date.now, provider = aliyun) {
       mobile(phone)
       const user = owner(uid), target = number(phone)
       const requestId = randomBytes(12).toString('hex')
-      // 先原子占用名额，再在事务外发送。超时也保留计数，避免重复扣费。
+      // 事务内预占短信额度，事务外发送。请求超时仍计入额度。
       await db.atomic(async tx => {
         const row = await tx.get(table, record) || { id: record, total: 0, recent: [] }
         await available(tx, row, phone)
@@ -120,7 +120,7 @@ function smsService(db, env, now = Date.now, provider = aliyun) {
       })
       if (!await provider(env).check(phone, code, requestId))
         throw new HelpError('验证码有误或已过期，请核对最新短信')
-      // 与写入 verifiedAt 使用同一事务，避免重发或并发请求重复使用同一次验证。
+      // 消费验证码与写入 verifiedAt 在同一事务中完成。
       return async tx => {
         const row = await tx.get(table, record)
         const item = current(row, user, target)

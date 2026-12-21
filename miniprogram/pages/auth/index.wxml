@@ -2,8 +2,8 @@
   <view class="hero">
     <view class="kicker">小狮搭把手</view>
     <view class="display">{{verify || smsPaused?'参与互助':existing?'编辑个人资料':'认识一下吧'}}</view>
-    <view wx:if="{{smsPaused}}" class="body muted">短信验证暂未启用，暂时无法参与互助。{{existing?'你仍可浏览大厅、管理资料和反馈问题。':'你可以先用微信登录，无需填写手机号。'}}</view>
-    <view wx:else class="body muted">{{verify?(legacy?'原有记录已保留。为确认一号一户，请重新验证一次。':'一个手机号只能绑定一个微信账号，号码不公开。'):renew?'隐私指引更新了，请阅读后确认。':existing?'可以修改昵称和个人简介。':'用微信登录，首次参与互助时再验证手机号。'}}</view>
+    <view wx:if="{{smsPaused}}" class="body muted">短信验证暂未开启。{{existing?'你可以浏览大厅、编辑资料或提交反馈。':'你可以先用微信登录，浏览大厅。'}}</view>
+    <view wx:else class="body muted">{{verify?(legacy?'请重新验证手机号，原有互助记录会保留。':'一个手机号只能绑定一个微信账号，号码不公开。'):renew?'隐私指引更新了，请阅读后确认。':existing?'可以修改昵称和个人简介。':'用微信登录，首次参与互助时再验证手机号。'}}</view>
   </view>
   <view wx:if="{{loading}}" class="card empty" bindtap="load">{{error?'轻触重新加载':'正在读取资料…'}}</view>
   <block wx:else>
@@ -30,7 +30,7 @@
           <input class="field-value grow" type="number" maxlength="6" value="{{code}}" data-key="code" placeholder="6 位验证码" disabled="{{busy}}" bindinput="field" confirm-type="done"/>
           <button class="btn code-button" disabled="{{busy || privacy || !agreed || !smsConsent || phone.length !== 11 || countdown > 0}}" bindtap="sendSms">{{countdown ? countdown+' 秒后重发' : sent ? '重新发送' : '获取验证码'}}</button>
         </view>
-        <view wx:if="{{sent}}" class="muted body">请查看「恒创联众」发送的短信。验证码 5 分钟内有效，请勿告诉他人。</view>
+        <view wx:if="{{sent}}" class="muted body">请输入短信中的验证码，5 分钟内有效。请勿向他人透露验证码。</view>
       </view>
     </view>
   </block>

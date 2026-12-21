@@ -14,7 +14,7 @@ const list = ui.listPage({
   query:'', term:'', campuses, campus:0, category:0, categories,
   campusLabels:campuses.map(name=>name===ui.anyCampus?'只看不限校区':name),
   tones:['grid'].concat(ui.tones), groups, orders, group:0, order:0, expanded:false,
-  counts:[], numbers:['—','—','—'], labels:['开放中','进行中','今日新贴'],
+  showTop:false, counts:[], numbers:['—','—','—'], labels:['开放中','进行中','今日新帖'],
   filingNumber:require('../../config').filingNumber
 }, async function(offset) {
   const {term,campus,category,group,order} = this.data
@@ -59,7 +59,8 @@ Page({
   reset(){this.setData({query:'',group:0,order:0,category:0,campus:0,expanded:false});return this.search()},
   publish(){wx.switchTab({url:'/pages/publish/index'})},
   onPageScroll(e){
-    if ((e.scrollTop>520)!==!!this.data.showTop) this.setData({showTop:e.scrollTop>520})
+    const showTop = e.scrollTop > 520
+    if (showTop !== this.data.showTop) this.setData({showTop})
   },
   toTop(){wx.pageScrollTo({scrollTop:0,duration:340})}
 })

@@ -1,1 +1,10 @@
-<view class="page stack"><view class="hero"><view class="kicker">小狮搭把手</view><view class="display">使用帮助</view></view><view wx:for="{{tips}}" wx:key="index" class="card"><view class="section-heading">{{item[0]}}</view><view class="body">{{item[1]}}</view></view></view>
+<view class="page stack">
+  <view class="hero">
+    <view class="kicker">小狮搭把手</view>
+    <view class="display">使用帮助</view>
+  </view>
+  <view wx:for="{{tips}}" wx:key="question" class="card">
+    <view class="section-heading">{{item.question}}</view>
+    <view class="body">{{item.answer}}</view>
+  </view>
+</view>
